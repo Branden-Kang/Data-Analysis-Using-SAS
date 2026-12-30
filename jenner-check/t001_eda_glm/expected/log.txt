@@ -1,0 +1,105 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Replaces their LIBNAME DH "H:\M338"; DATA mlb_hit; SET DH.mlb_hit; step: the first 100 rows of
+4             mlb_hit.sas7bdat are inlined so the script needs no drive H. The rest of the file is theirs. */
+5          DATA mlb_hit;
+6            INPUT Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks
+7                  League $ Division $ PutOuts Assists Errors Salary NewLeague $;
+8          DATALINES;
+109        ;
+110        RUN;
+
+NOTE: The data set WORK.MLB_HIT has 100 observations and 19 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111        PROC PRINT DATA=mlb_hit (obs=5);
+112        RUN;
+
+NOTE: There were 5 observations read from the data set WORK.MLB_HIT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+113        /* Show the data description */
+114        proc contents varnum data=mlb_hit;
+115           ods select position;
+116        run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+117        /*(4) Proceed analysis on dataset, XYZ, as you usually do. */
+118        /* Exploratory ZData Analysis*/
+119        PROC PRINT DATA=mlb_hit;
+120        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+121        PROC CONTENTS DATA=mlb_hit VARNUM;
+122        RUN;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+123        PROC MEANS DATA=mlb_hit;
+124        RUN;
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+125        PROC UNIVARIATE DATA=mlb_hit;
+126          VAR salary;
+127          HISTOGRAM;
+128        RUN;
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT.
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+129        PROC FORMAT;
+130          VALUE $missfmt ' ' = 'Missing' other = 'Not Missing';
+131          VALUE missfmt . = 'Missing' other = 'Not Missing';
+132        RUN;
+NOTE: Format $MISSFMT has been output.
+NOTE: Format MISSFMT has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+133        PROC FREQ DATA=mlb_hit;
+134          FORMAT _CHAR_ $missfmt.;
+135          FORMAT _NUMERIC_ missfmt.;
+136          tables _CHAR_ / missing nocum nopercent;
+137          tables _NUMERIC_ / missing nocum nopercent;
+138        RUN;
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+139        PROC GLM DATA=mlb_hit;
+140          CLASS League Division NewLeague;
+141          MODEL Salary = Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks League Division PutOuts Assists Errors NewLeague;
+142        RUN;
+143        QUIT;
+NOTE: PROCEDURE GLM used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

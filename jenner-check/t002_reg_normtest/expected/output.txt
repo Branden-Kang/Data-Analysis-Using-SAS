@@ -1,0 +1,89 @@
+                                                   The Jenner System            05:59 Wednesday, December 30, 2026     1
+
+                                                   The REG Procedure
+                                                     Model: MODEL1                                                      
+                                               Dependent Variable: Salary                                               
+
+                                  Number of Observations Read                      100
+                                  Number of Observations Used                       76
+                                  Number of Observations with Missing Values        24
+
+                                                 Analysis of Variance                       
+
+                                                       Sum of     Mean
+                           Source                 DF   Squares    Square   F Value    Pr > F
+                           ---------------  --------  --------  --------  --------  --------
+                           Model                  15   9486905    632460      8.71    <.0001
+                           Error                  60   4355585     72593                    
+                           Corrected Total        75  13842490                              
+
+                               Root MSE           269.43104    R-Square            0.6853
+                               Dependent Mean     524.91145    Adj R-Sq            0.6067
+                               Coeff Var           51.32886
+
+                                                  Parameter Estimates                      
+
+                                                   Parameter   Standard                    
+                             Variable         DF    Estimate      Error   t Value  Pr > |t|
+                             ---------  --------  ----------  ---------  --------  --------
+                             Intercept         1  -159.68707  123.67787     -1.29    0.2016
+                             Hits              1     7.94986    2.94337      2.70    0.0090
+                             HmRun             1     5.19000   13.25797      0.39    0.6968
+                             Runs              1    -3.79203    6.14495     -0.62    0.5395
+                             RBI               1    -5.71911    4.70415     -1.22    0.2288
+                             Walks             1     2.49466    3.33331      0.75    0.4571
+                             Years             1    44.64957   22.08368      2.02    0.0477
+                             CAtBat            1    -0.56117    0.24095     -2.33    0.0232
+                             CHits             1     1.14445    1.12004      1.02    0.3110
+                             CHmRun            1     0.63180    3.33054      0.19    0.8502
+                             CRuns             1     0.99796    1.43484      0.70    0.4894
+                             CRBI              1     0.59891    1.20434      0.50    0.6208
+                             CWalks            1    -0.12419    0.49268     -0.25    0.8018
+                             PutOuts           1     0.06002    0.15552      0.39    0.7009
+                             Assists           1     0.41216    0.44944      0.92    0.3628
+                             Errors            1   -12.97706    7.90125     -1.64    0.1057
+                                                   The Jenner System            05:59 Wednesday, December 30, 2026     2
+
+                                                   The REG Procedure
+                                                     Model: MODEL1                                                      
+                                               Dependent Variable: Salary                                               
+
+                                   
+                                          -------------------------  --------
+                                          Durbin-Watson D               1.770
+                                          Pr < DW                      0.1402
+                                          Pr > DW                      0.8598
+                                          Number of Observations           76
+                                          1st Order Autocorrelation     0.115
+
+                                                      NORMAL-TEST               05:59 Wednesday, December 30, 2026     3
+
+                                               Variable:  EI  (Residual)
+
+                                                        Moments
+
+                            N                          76    Sum Weights                 76
+                            Mean               -3.156E-13    Sum Observations    -2.399E-11
+                            Std Deviation       240.98645    Variance            58074.4691
+                            Skewness           0.71728535    Kurtosis            1.09737102
+                            Uncorrected SS     4355585.19    Corrected SS        4355585.19
+                            Coeff Variation    -7.6351E16    Std Error Mean      27.6430417
+
+                                                      NORMAL-TEST               05:59 Wednesday, December 30, 2026     4
+
+                                               Variable:  EI  (Residual)
+
+                                                  Tests for Normality
+ 
+                              Test                  --Statistic---    -----p Value------
+
+                              Shapiro-Wilk          W     0.957796    Pr < W       0.0128
+                              Kolmogorov-Smirnov    D     0.093955    Pr > D       0.0945
+                              Cramer-von Mises      W-Sq  0.108098    Pr > W-Sq    0.0891
+                              Anderson-Darling      A-Sq  0.843433    Pr > A-Sq    0.0293
+
+                                        05:59 Wednesday, December 30, 2026     5
+                     D'AGOSTINO TEST OF NORMALITY FOR VARIABLE EI, N=76
+                   G1=0.71729   SQRTB1=0.70305   Z= 2.50005     P=0.0124
+                   G2=1.09737   B2=3.94857       Z= 1.73030     P=0.0836
+                   K**2=CHISQ(2 DF)= 9.24421                    P=0.0098

@@ -1,0 +1,86 @@
+                                                   The Jenner System            05:59 Wednesday, December 30, 2026     1
+
+Performance Information
+
+Execution Mode     Single-Machine
+Number of Threads  1
+
+
+Number of Observations Read  100
+Number of Observations Used  76
+
+
+                                                  The HPREG Procedure
+                                                Class Level Information   
+
+                                             Class        Levels  Values  
+                                             ---------  --------  --------
+                                             League            2  A N     
+                                             Division          2  E W     
+                                             NewLeague         2  A N     
+
+Selection Information
+
+Selection Method           Forward
+Select Criterion           SBC
+Stop Criterion             SBC
+Effect Hierarchy Enforced  None
+Stop Horizon               3
+
+
+                                                   The Jenner System            05:59 Wednesday, December 30, 2026     2
+
+                                                  The HPREG Procedure
+                                                   Selection Summary                   
+
+                                    Step  Effect Entered  Number Effects In         SBC
+                                --------  --------------  -----------------  ----------
+                                       0  Intercept                       1   -136.3965
+                                       1  CHmRun                          2   -169.6463
+                                       2  Hits                            3   -189.4579
+                                       3  Years                           4   -199.8759
+                                       4  Years2                          5  -245.5048*
+* Optimal Value of Criterion.
+
+Forward selection stopped because adding an effect does not improve the SBC criterion.
+
+
+The model at step 4 is selected.
+
+
+Selected Effects:  Intercept Years2 Hits Years CHmRun
+
+
+                                                   The Jenner System            05:59 Wednesday, December 30, 2026     3
+
+                                                  The HPREG Procedure
+                                             Dependent Variable: logsalary                       
+
+                       Source                 DF  Sum of Squares  Mean Square   F Value    Pr > F
+                       ---------------  --------  --------------  -----------  --------  --------
+                       Model                   4        9.669744     2.417436     75.94    <.0001
+                       Error                  71        2.260284     0.031835                    
+                       Corrected Total        75       11.930028                                 
+
+                                                     Fit Statistics    
+
+                                                 Statistic        Value
+                                                 ---------  -----------
+                                                 Root MSE      0.178424
+                                                 R-Square        0.8105
+                                                 Adj R-Sq        0.7999
+                                                 AIC        -179.158456
+                                                 AICC       -177.941065
+                                                 SBC        -245.504790
+                                                 ASE           0.029741
+
+                                                  Parameter Estimates                        
+
+                           Parameter        DF   Estimate  Standard Error   t Value  Pr > |t|
+                           ---------  --------  ---------  --------------  --------  --------
+                           Intercept         1   2.531073        0.021071    120.12    <.0001
+                           Years2            1  -0.817940        0.100675     -8.12    <.0001
+                           Hits              1   0.160930        0.024735      6.51    <.0001
+                           Years             1   0.912206        0.095924      9.51    <.0001
+                           CHmRun            1   0.123822        0.038623      3.21    0.0020
+

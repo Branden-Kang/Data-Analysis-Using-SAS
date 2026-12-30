@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-30T05:59:41.321682Z",
+  "_captured_run_id": "r_f9491c94bb9748b793597277b2cc1f62",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: There were 100 observations read from the data set WORK.MLB_HIT.",
+    "NOTE: There were 100 observations read from the data set WORK.MLB_HIT_M.",
+    "NOTE: There were 100 observations read from the data set WORK.MLB_HIT_OUTLIER.",
+    "NOTE: There were 100 observations read from the data set WORK.MLB_HIT_OUTLIER_M."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

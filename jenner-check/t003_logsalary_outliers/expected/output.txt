@@ -1,0 +1,132 @@
+                                                   The Jenner System            05:59 Wednesday, December 30, 2026     1
+
+                                                The UNIVARIATE Procedure
+                                                  Variable:  logsalary
+
+                                                        Moments
+
+                            N                          76    Sum Weights                 76
+                            Mean               2.56313904    Sum Observations    194.798567
+                            Std Deviation       0.3988321    Variance            0.15906704
+                            Skewness           -0.3229117    Kurtosis            -0.8779825
+                            Uncorrected SS     511.225839    Corrected SS        11.9300282
+                            Coeff Variation     15.560299    Std Error Mean      0.04574918
+
+
+                                               Basic Statistical Measures
+ 
+                                     Location                    Variability
+
+                                 Mean     2.563139     Std Deviation            0.39883
+                                 Median   2.664953     Variance                 0.15907
+                                 Mode     1.845098     Range                    1.46626
+                                                       Interquartile Range      0.59062
+
+                         Note: The mode displayed is the smallest of 2 modes with a count of 3.
+
+
+                                               Tests for Location: Mu0=0
+ 
+                                    Test           -Statistic-    -----p Value------
+
+                                    Student's t    t   56.0259    Pr > |t|    <.0001
+                                    Sign           M        38    Pr >= |M|   <.0001
+                                    Signed Rank    S      1463    Pr >= |S|   <.0001
+
+
+                                                Quantiles (Definition 5)
+ 
+                                                 Level         Quantile
+
+                                                 100% Max       3.29557
+                                                 99%            3.29557
+                                                 95%            3.13033
+                                                 90%            3.01773
+                                                 75% Q3         2.87936
+                                                 50% Median     2.66495
+                                                 25% Q1         2.28875
+                                                 10%            1.95424
+                                                 5%             1.84510
+                                                 1%             1.82930
+                                                 0% Min         1.82930
+
+
+                                                  Extreme Observations
+ 
+                                       ------Lowest-----        -----Highest-----
+ 
+                                          Value      Obs           Value      Obs
+
+                                        1.82930       41         3.08636       92
+                                        1.84510       93         3.13033       60
+                                        1.84510       52         3.26985       97
+                                        1.84510        7         3.27875       85
+                                        1.87506       68         3.29557       83
+
+
+                                                     Missing Values
+ 
+                                                         -----Percent Of-----
+                                          Missing                    Missing
+                                            Value   Count  All Obs       Obs
+
+                                                .      24    24.00    100.00
+
+                                                   The Jenner System            05:59 Wednesday, December 30, 2026     2
+
+                                                   The REG Procedure
+                                                     Model: MODEL1                                                      
+                                             Dependent Variable: logsalary                                              
+
+                                  Number of Observations Read                      100
+                                  Number of Observations Used                       76
+                                  Number of Observations with Missing Values        24
+
+                                                 Analysis of Variance                       
+
+                                                       Sum of     Mean
+                           Source                 DF   Squares    Square   F Value    Pr > F
+                           ---------------  --------  --------  --------  --------  --------
+                           Model                  15   8.26193   0.55080      9.01    <.0001
+                           Error                  60   3.66810   0.06114                    
+                           Corrected Total        75  11.93003                              
+
+                               Root MSE             0.24725    R-Square            0.6925
+                               Dependent Mean       2.56314    Adj R-Sq            0.6157
+                               Coeff Var            9.64657
+
+                                                  Parameter Estimates                       
+
+                                                   Parameter    Standard                    
+                            Variable         DF     Estimate       Error   t Value  Pr > |t|
+                            ---------  --------  -----------  ----------  --------  --------
+                            Intercept         1      1.73084     0.11350     15.25    <.0001
+                            Hits              1      0.00715     0.00270      2.65    0.0103
+                            HmRun             1      0.00388     0.01217      0.32    0.7509
+                            Runs              1     -0.00397     0.00564     -0.70    0.4845
+                            RBI               1     -0.00401     0.00432     -0.93    0.3567
+                            Walks             1      0.00439     0.00306      1.44    0.1562
+                            Years             1      0.07227     0.02027      3.57    0.0007
+                            CAtBat            1  -0.00028884  0.00022112     -1.31    0.1964
+                            CHits             1   0.00066068     0.00103      0.64    0.5228
+                            CHmRun            1      0.00107     0.00306      0.35    0.7269
+                            CRuns             1   0.00073862     0.00132      0.56    0.5769
+                            CRBI              1  -0.00053088     0.00111     -0.48    0.6327
+                            CWalks            1  -0.00024446  0.00045213     -0.54    0.5907
+                            PutOuts           1  -0.00001059  0.00014272     -0.07    0.9411
+                            Assists           1   0.00031182  0.00041245      0.76    0.4526
+                            Errors            1     -0.01164     0.00725     -1.61    0.1135
+                                                   The Jenner System            05:59 Wednesday, December 30, 2026     3
+
+                                                   The REG Procedure
+                                                     Model: MODEL1                                                      
+                                             Dependent Variable: logsalary                                              
+
+                                   
+                                          -------------------------  --------
+                                          Durbin-Watson D               1.547
+                                          Pr < DW                      0.0184
+                                          Pr > DW                      0.9816
+                                          Number of Observations           76
+                                          1st Order Autocorrelation     0.225
+

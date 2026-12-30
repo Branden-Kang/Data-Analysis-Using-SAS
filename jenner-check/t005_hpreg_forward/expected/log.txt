@@ -1,0 +1,115 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Replaces their LIBNAME DH "H:\M338"; DATA mlb_hit; SET DH.mlb_hit; step: the first 100 rows of
+4             mlb_hit.sas7bdat are inlined so the script needs no drive H. The rest of the file is theirs. */
+5          DATA mlb_hit;
+6            INPUT Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks
+7                  League $ Division $ PutOuts Assists Errors Salary NewLeague $;
+8          DATALINES;
+109        ;
+110        RUN;
+
+NOTE: The data set WORK.MLB_HIT has 100 observations and 19 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111        /*Variable Transformation*/
+112        DATA mlb_hit_m;
+113          SET mlb_hit;
+114          logsalary = log10(salary);
+115        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT.
+NOTE: The data set WORK.MLB_HIT_M has 100 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+116        DATA mlb_hit_outlier;
+117         SET mlb_hit_m;
+118         IF CAtBat = 14053 and CHits = 4256 THEN DELETE; /* 238 */
+119         IF CAtBat = 41 and CHits = 9 THEN DELETE; /* 218 */
+120         IF CAtBat = 9528 and CHits = 2510 THEN DELETE; /* 250 */
+121         IF CAtBat = 19 and CHits = 4 THEN DELETE; /* 296 */
+122         IF CAtBat = 2682 and CHits = 667 THEN DELETE; /* 270 */
+123         IF CAtBat = 711 and CHits = 148 THEN DELETE; /* 280 */
+124         IF CAtBat = 2964 and CHits = 808 THEN DELETE; /* 154 */
+125         IF CAtBat = 1750 and CHmRun = 100 THEN DELETE; /* 273 */
+126        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_M.
+NOTE: The data set WORK.MLB_HIT_OUTLIER has 100 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127        DATA mlb_hit_outlier_m;
+128          SET mlb_hit_outlier;
+129          Years2 = Years*Years;
+130          CAtBat2  = CAtBat*CAtBat;
+131          CHits2  = CHits*CHits;
+132          CHmRun2  = CHmRun*CHmRun;
+133          CRuns2  = CRuns*CRuns;
+134          CRBI2  = CRBI*CRBI;
+135          CWalks2  = CWalks*CWalks;
+136        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_OUTLIER.
+NOTE: The data set WORK.MLB_HIT_OUTLIER_M has 100 observations and 27 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+137        DATA mlb_hit_mm;
+138          SET mlb_hit_outlier_m;
+139          CBA = CHits/CAtBat;
+140          HR_H  = HmRun/Hits;
+141        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_OUTLIER_M.
+NOTE: The data set WORK.MLB_HIT_MM has 100 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+142        DATA mlb_hit_mm;
+143         SET mlb_hit_mm;
+144         IF CAtBat = 3070 and CHits = 872 THEN DELETE; /* 273 */
+145        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_MM.
+NOTE: The data set WORK.MLB_HIT_MM has 100 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+146        PROC STDIZE DATA=mlb_hit_mm METHOD=STD OUT=std_mlb;
+147          VAR CBA HR_H Years2 CAtBat2 CHits2 CHmRun2 CRuns2 CRBI2 CWalks2 Hits HmRun Runs
+148              RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks PutOuts Assists Errors;
+149        RUN;
+NOTE: The data set WORK.STD_MLB has 100 observations and 29 variables.
+NOTE: PROCEDURE STDIZE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+150        PROC HPREG DATA=std_mlb;
+151          CLASS League Division NewLeague;
+152          MODEL logsalary = CBA HR_H Years2 CHmRun2 CWalks2 Hits HmRun
+153                               Walks Years CHmRun CWalks League Division PutOuts Assists Errors NewLeague;
+154          SELECTION METHOD=forward;
+155          OUTPUT OUT=EST_M1;
+156        RUN;
+NOTE: PROCEDURE HPREG used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.00 seconds
+      
+

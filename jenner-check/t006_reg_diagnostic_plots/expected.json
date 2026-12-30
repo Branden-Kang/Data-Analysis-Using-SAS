@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-12-30T05:59:44.284447Z",
+  "_captured_run_id": "r_d7c0e4ea8c974bca927231c390450abc",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: PROCEDURE REG used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

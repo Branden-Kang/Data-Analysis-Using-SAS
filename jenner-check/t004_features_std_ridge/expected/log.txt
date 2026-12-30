@@ -1,0 +1,186 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Replaces their LIBNAME DH "H:\M338"; DATA mlb_hit; SET DH.mlb_hit; step: the first 100 rows of
+4             mlb_hit.sas7bdat are inlined so the script needs no drive H. The rest of the file is theirs. */
+5          DATA mlb_hit;
+6            INPUT Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks
+7                  League $ Division $ PutOuts Assists Errors Salary NewLeague $;
+8          DATALINES;
+109        ;
+110        RUN;
+
+NOTE: The data set WORK.MLB_HIT has 100 observations and 19 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111        /*Variable Transformation*/
+112        DATA mlb_hit_m;
+113          SET mlb_hit;
+114          logsalary = log10(salary);
+115        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT.
+NOTE: The data set WORK.MLB_HIT_M has 100 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+116        DATA mlb_hit_outlier;
+117         SET mlb_hit_m;
+118         IF CAtBat = 14053 and CHits = 4256 THEN DELETE; /* 238 */
+119         IF CAtBat = 41 and CHits = 9 THEN DELETE; /* 218 */
+120         IF CAtBat = 9528 and CHits = 2510 THEN DELETE; /* 250 */
+121         IF CAtBat = 19 and CHits = 4 THEN DELETE; /* 296 */
+122         IF CAtBat = 2682 and CHits = 667 THEN DELETE; /* 270 */
+123         IF CAtBat = 711 and CHits = 148 THEN DELETE; /* 280 */
+124         IF CAtBat = 2964 and CHits = 808 THEN DELETE; /* 154 */
+125         IF CAtBat = 1750 and CHmRun = 100 THEN DELETE; /* 273 */
+126        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_M.
+NOTE: The data set WORK.MLB_HIT_OUTLIER has 100 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127        DATA mlb_hit_outlier_m;
+128          SET mlb_hit_outlier;
+129          Years2 = Years*Years;
+130          CAtBat2  = CAtBat*CAtBat;
+131          CHits2  = CHits*CHits;
+132          CHmRun2  = CHmRun*CHmRun;
+133          CRuns2  = CRuns*CRuns;
+134          CRBI2  = CRBI*CRBI;
+135          CWalks2  = CWalks*CWalks;
+136        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_OUTLIER.
+NOTE: The data set WORK.MLB_HIT_OUTLIER_M has 100 observations and 27 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+137        DATA mlb_hit_mm;
+138          SET mlb_hit_outlier_m;
+139          CBA = CHits/CAtBat;
+140          HR_H  = HmRun/Hits;
+141        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_OUTLIER_M.
+NOTE: The data set WORK.MLB_HIT_MM has 100 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+142        DATA mlb_hit_mm;
+143         SET mlb_hit_mm;
+144         IF CAtBat = 3070 and CHits = 872 THEN DELETE; /* 273 */
+145        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_MM.
+NOTE: The data set WORK.MLB_HIT_MM has 100 observations and 29 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+146        PROC STDIZE DATA=mlb_hit_mm METHOD=STD OUT=std_mlb;
+147          VAR CBA HR_H Years2 CAtBat2 CHits2 CHmRun2 CRuns2 CRBI2 CWalks2 Hits HmRun Runs
+148              RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks PutOuts Assists Errors;
+149        RUN;
+NOTE: The data set WORK.STD_MLB has 100 observations and 29 variables.
+NOTE: PROCEDURE STDIZE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+150        PROC CORR DATA=std_mlb;
+151          VAR CBA HR_H Years2 CAtBat2 CHits2 CHmRun2 CRuns2 CRBI2 CWalks2 Hits HmRun Runs
+152              RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks PutOuts Assists Errors;
+153        RUN;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+154        PROC REG DATA=std_mlb OUTEST=TMP OUTVIF PLOTS=(PARTIAL);
+155            MODEL logsalary = CBA HR_H Years2 CHmRun2 Hits HmRun
+156                            Walks Years CHmRun PutOuts Assists Errors/PARTIAL;
+157        RUN;
+158        QUIT;
+NOTE: The data set WORK.TMP has 1 observations and 18 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+159        PROC REG DATA=std_mlb OUTVIF plots(only)=ridge(unpack VIFaxis=log)
+160          OUTEST=rrmlb ridge=0 to 0.10 by .002;
+161          MODEL logsalary = CBA HR_H Years2 CHmRun2 Hits HmRun
+162                            Walks Years CHmRun PutOuts Assists Errors;
+163          PLOT / RIDGEPLOT NOMODEL NOSTAT;
+164          TITLE 'Logsalary - Ridge Regression Calculation';
+165        RUN;
+166        PROC PRINT DATA=rrmlb;
+NOTE: The data set WORK.RRMLB has 103 observations and 20 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+167          TITLE 'Logsalary - Ridge Regression Results';
+168        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.RRMLB.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+169        PROC PRINCOMP DATA=std_mlb OUT=PC_mlb_hit STD PLOTS=(SCREE PROFILE);
+170          TITLE 'PRINCIPAL COMPONENT REGRESSION';
+171          VAR CBA HR_H Years2 CHmRun2 Hits HmRun
+172              Walks Years CHmRun PutOuts Assists Errors;
+173        RUN;
+NOTE: Eigenvalues of the Correlation Matrix:
+NOTE:   Prin1: Eigenvalue=4.824297  Proportion=0.4020  Cumulative=0.4020
+NOTE:   Prin2: Eigenvalue=2.196732  Proportion=0.1831  Cumulative=0.5851
+NOTE:   Prin3: Eigenvalue=1.644265  Proportion=0.1370  Cumulative=0.7221
+NOTE:   Prin4: Eigenvalue=1.080202  Proportion=0.0900  Cumulative=0.8121
+NOTE:   Prin5: Eigenvalue=0.742506  Proportion=0.0619  Cumulative=0.8740
+NOTE:   Prin6: Eigenvalue=0.560323  Proportion=0.0467  Cumulative=0.9207
+NOTE:   Prin7: Eigenvalue=0.385669  Proportion=0.0321  Cumulative=0.9528
+NOTE:   Prin8: Eigenvalue=0.280846  Proportion=0.0234  Cumulative=0.9762
+NOTE:   Prin9: Eigenvalue=0.186620  Proportion=0.0156  Cumulative=0.9918
+NOTE:   Prin10: Eigenvalue=0.049397  Proportion=0.0041  Cumulative=0.9959
+NOTE:   Prin11: Eigenvalue=0.029623  Proportion=0.0025  Cumulative=0.9984
+NOTE:   Prin12: Eigenvalue=0.019520  Proportion=0.0016  Cumulative=1.0000
+NOTE: Eigenvectors:
+NOTE:   Variable          Prin1      Prin2      Prin3      Prin4      Prin5      Prin6      Prin7      Prin8      Prin9      Prin10      Prin11      Prin12
+NOTE:   CBA             0.223695    0.241840    0.092036   -0.522758   -0.446011    0.486671   -0.200439    0.091974    0.347777   -0.021075    0.060956   -0.014452
+NOTE:   HR_H            0.279556   -0.127995   -0.381279    0.322150    0.112787    0.523411    0.392875    0.010256    0.144314    0.433959    0.057390   -0.052297
+NOTE:   Years2          0.321020   -0.209405    0.458794   -0.073068    0.044904   -0.015639    0.300385    0.073336   -0.157458   -0.146226    0.370190   -0.596808
+NOTE:   CHmRun2         0.377678   -0.181267    0.062770    0.211918    0.188556   -0.128711   -0.584822    0.006711    0.196444    0.133134    0.513788    0.247341
+NOTE:   Hits            0.302051    0.422010   -0.103415   -0.098700   -0.199148   -0.167134   -0.099853   -0.171879   -0.625084    0.455464    0.046432   -0.052876
+NOTE:   HmRun           0.374336    0.130508   -0.327862    0.195969   -0.011691    0.201989   -0.026604   -0.104522   -0.277119   -0.745910    0.004413    0.105729
+NOTE:   Walks           0.300437    0.221643   -0.252714    0.024238   -0.251434   -0.608878    0.362959    0.195470    0.430091   -0.049671    0.063348    0.028326
+NOTE:   Years           0.324135   -0.191685    0.455223   -0.107546   -0.008956    0.019703    0.341660    0.016916   -0.137731    0.037797   -0.203873    0.678197
+NOTE:   CHmRun          0.421758   -0.142367    0.094044    0.120464    0.070937   -0.089130   -0.309564   -0.000393    0.140630    0.060592   -0.736357   -0.322521
+NOTE:   PutOuts         0.142847    0.143852   -0.203467   -0.587378    0.741352   -0.053279    0.077024   -0.091424    0.074222   -0.011206   -0.010653    0.003126
+NOTE:   Assists        -0.017025    0.493697    0.366843    0.291105    0.122084    0.057417    0.104203   -0.641084    0.308768   -0.024625    0.016310   -0.019976
+NOTE:   Errors         -0.029175    0.531724    0.240055    0.261016    0.279550    0.135825   -0.038155    0.698358   -0.052400   -0.000113   -0.040223    0.023311
+NOTE: Number of Observations: 100
+NOTE: Analysis based on Correlation Matrix
+NOTE: The data set WORK.PC_MLB_HIT has 100 observations and 41 variables.
+NOTE: PROCEDURE PRINCOMP used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
