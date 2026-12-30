@@ -1,0 +1,131 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Replaces their LIBNAME DH "H:\M338"; DATA mlb_hit; SET DH.mlb_hit; step: the first 100 rows of
+4             mlb_hit.sas7bdat are inlined so the script needs no drive H. The rest of the file is theirs. */
+5          DATA mlb_hit;
+6            INPUT Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks
+7                  League $ Division $ PutOuts Assists Errors Salary NewLeague $;
+8          DATALINES;
+109        ;
+110        RUN;
+
+NOTE: The data set WORK.MLB_HIT has 100 observations and 19 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111        PROC REG DATA=mlb_hit;
+112         MODEL Salary = Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks PutOuts Assists Errors/DWPROB;
+113        RUN;
+114        QUIT;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+115        PROC REG DATA=mlb_hit NOPRINT;
+116          MODEL Salary = Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks PutOuts Assists Errors;
+117          OUTPUT OUT=FIT R=EI RSTUDENT=TI STUDENT=RI PRESS=EPI;
+118        RUN;
+119        QUIT;
+NOTE: The data set WORK.FIT has 100 observations and 23 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+120        /* Detection of serious violation against Normality */
+121        %MACRO NORMTEST(VAR,DATA);
+122        /*********************************************************************************/
+123        /* Macro NORMTEST is revised from the code in D'Agostino's paper.                */
+124        /* "A Suggestion for Using Powerful and Informative Tests of Normality"          */
+125        /* Author(s): Ralph B. D'Agostino, Albert Belanger, and Ralph B. D'Agostino Jr.  */
+126        /* Source: The American Statistician, Vol. 44, No. 4 (Nov., 1990), pp. 316-321   */
+127        /*																				 */
+128        /* Inputs: 																		 */
+129        /* VAR: variable name on that you would like to test Normality                   */
+130        /* DATA: the dataset that contains variables that you want to test nomality on.  */
+131        /*																				 */
+132        /* It provides five hypothesis tests                                             */
+133        /* (1) Shapiro-Wilk test                                                         */
+134        /* (2) Kolmogorov-Smirnov test                                                   */
+135        /* (3) Cramer-von Mises test                                                     */
+136        /* (4) Anderson-Darling                                                          */
+137        /* (5) D'Agostino's K^2                                                          */
+138        /* For details about the first four tests, users are referred to SAS online doc  */
+139        /* under UNIVARIATE procedure. As for D'Agostino's test, please refer to the art.*/
+140        /* mentioned above.                                                              */
+141        /* Revised by Ping-Shi Wu Dec. 2015 @ Lehigh University                          */
+142        /* CURRENTLY, IT ONLY WORKS FOR ONE VARIABLE                                     */
+143        /*********************************************************************************/
+144          ODS NOPROCTITLE;
+145          ODS GRAPHICS /BORDER=OFF;
+146          ODS SELECT Moments Histogram QQPlot CDFPlot;
+147          TITLE "NORMAL-TEST";
+148          PROC UNIVARIATE DATA=&DATA NORMAL;
+149            VAR &VAR;
+150            HISTOGRAM &VAR/NORMAL(MU=EST SIGMA=EST) KERNEL;
+151            QQPLOT &VAR/NORMAL(MU=EST SIGMA=EST);
+152            CDFPLOT &VAR/NORMAL(MU=EST SIGMA=EST);
+153            OUTPUT OUT=XXSTAT N=N MEAN=XBAR STD=S SKEWNESS=G1 KURTOSIS=G2;
+154          RUN;
+155          ODS SELECT TestsForNormality;
+156          PROC UNIVARIATE DATA=&DATA NORMAL;
+157            VAR &VAR;
+158          RUN;
+159          TITLE;
+160          OPTIONS LS=80;
+161          DATA _NULL_;
+162            SET XXSTAT;
+163            SQRTB1=(N-2)/SQRT(N*(N-1))*G1;
+164            Y=SQRTB1*SQRT((N+1)*(N+3)/(6*(N-2)));
+165            BETA2=3*(N*N+27*N-70)*(N+1)*(N+3)/((N-2)*(N+5)*(N+7)*(N+9));
+166            W=SQRT(-1+SQRT(2*(BETA2-1)));
+167            DELTA=1/SQRT(LOG(W));
+168            ALPHA=SQRT(2/(W*W-1));
+169            Z_B1=DELTA*LOG(Y/ALPHA+SQRT((Y/ALPHA)**2+1));
+170            B2=3*(N-1)/(N+1)+(N-2)*(N-3)/((N+1)*(N-1))*G2;
+171            MEANB2=3*(N-1)/(N+1);
+172            VARB2= 24*N*(N-2)*(N-3)/((N+1)*(N+1)*(N+3)*(N+5));
+173            X=(B2-MEANB2)/SQRT(VARB2);
+174            MOMENT=6*(N*N-5*N+2)/((N+7)*(N+9))*SQRT(6*(N+3)*(N+5)/(N*(N-2)*(N-3)));
+175            A=6+8/MOMENT*(2/MOMENT+SQRT(1+4/(MOMENT**2)));
+176            Z_B2=(1-2/(9*A)-((1-2/A)/(1+ X*SQRT(2/(A-4))))**(1/3))/SQRT(2/(9*A));
+177            PRZB1=2*(1-PROBNORM(ABS(Z_B1)));
+178            PRZB2=2*(1-PROBNORM(ABS(Z_B2)));
+179            CHITEST=Z_B1*Z_B1 + Z_B2*Z_B2;
+180            PRCHI=1-PROBCHI(CHITEST,2);
+181            FILE PRINT;
+182            PUT @22 "D'AGOSTINO TEST OF NORMALITY FOR VARIABLE &VAR, "
+183            N = /@20 G1=8.5 @33 SQRTB1 =8.5 @50 "Z=" Z_B1 8.5 @65 "P=" PRZB1 6.4
+184                /@20 G2=8.5 @33 B2=8.5 @50 "Z=" Z_B2 8.5 @65 "P=" PRZB2 6.4
+185                /@20 "K**2=CHISQ(2 DF)=" CHITEST 8.5 @65 "P=" PRCHI 6.4;
+186          RUN;
+187          TITLE;
+188        %MEND NORMTEST;
+189        %NORMTEST(EI,FIT)
+NOTE: ODS Graphics is ON (format=SVG).
+NOTE: There were 100 observations read from the data set WORK.FIT.
+NOTE: The data set WORK.XXSTAT has 1 observations and 5 variables.
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.11 seconds
+      
+
+NOTE: There were 100 observations read from the data set WORK.FIT.
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Option LS changed to 80.
+
+NOTE: There were 1 observations read from the data set WORK.XXSTAT.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+190        /*REG FAILS TO PROVIDE DW TEST. IF THAT HAPPENS, USE THE FOLLOWING ALTENATIVE -> it is just example*/

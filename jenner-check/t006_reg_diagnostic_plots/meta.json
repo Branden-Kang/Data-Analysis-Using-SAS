@@ -1,0 +1,7 @@
+{
+  "bundle": "t006_reg_diagnostic_plots",
+  "source_file": "Predicting Salaries of Major League Baseball Players project_SAS_Code.sas",
+  "source_blob_sha": "7201ca4c3465f70bd7bf86205e8348d7cab3563f",
+  "source_commit": "83df52ac01cfee99c1cd18c3e75ddfd51ff7a4f3",
+  "notes": "The Salary regression with PLOTS(LABEL UNPACK ONLY)=(DIAGNOSTICS PARTIAL). Data inlined (first 100 rows)."
+}

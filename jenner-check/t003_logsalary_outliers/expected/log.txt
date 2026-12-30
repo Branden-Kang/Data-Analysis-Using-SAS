@@ -1,0 +1,69 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Replaces their LIBNAME DH "H:\M338"; DATA mlb_hit; SET DH.mlb_hit; step: the first 100 rows of
+4             mlb_hit.sas7bdat are inlined so the script needs no drive H. The rest of the file is theirs. */
+5          DATA mlb_hit;
+6            INPUT Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks
+7                  League $ Division $ PutOuts Assists Errors Salary NewLeague $;
+8          DATALINES;
+109        ;
+110        RUN;
+
+NOTE: The data set WORK.MLB_HIT has 100 observations and 19 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111        /*Variable Transformation*/
+112        DATA mlb_hit_m;
+113          SET mlb_hit;
+114          logsalary = log10(salary);
+115        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT.
+NOTE: The data set WORK.MLB_HIT_M has 100 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+116        PROC UNIVARIATE DATA=mlb_hit_m;
+117          VAR logsalary;
+118          HISTOGRAM;
+119        DATA mlb_hit_outlier;
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_M.
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+120         SET mlb_hit_m;
+121         IF CAtBat = 14053 and CHits = 4256 THEN DELETE; /* 238 */
+122         IF CAtBat = 41 and CHits = 9 THEN DELETE; /* 218 */
+123         IF CAtBat = 9528 and CHits = 2510 THEN DELETE; /* 250 */
+124         IF CAtBat = 19 and CHits = 4 THEN DELETE; /* 296 */
+125         IF CAtBat = 2682 and CHits = 667 THEN DELETE; /* 270 */
+126         IF CAtBat = 711 and CHits = 148 THEN DELETE; /* 280 */
+127         IF CAtBat = 2964 and CHits = 808 THEN DELETE; /* 154 */
+128         IF CAtBat = 1750 and CHmRun = 100 THEN DELETE; /* 273 */
+129        RUN;
+
+NOTE: There were 100 observations read from the data set WORK.MLB_HIT_M.
+NOTE: The data set WORK.MLB_HIT_OUTLIER has 100 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+130        RUN;
+131        QUIT;
+132        PROC REG DATA=mlb_hit_outlier;
+133         MODEL logsalary = Hits HmRun Runs RBI Walks Years CAtBat CHits CHmRun CRuns CRBI CWalks PutOuts Assists Errors/DWPROB;
+134        RUN;
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

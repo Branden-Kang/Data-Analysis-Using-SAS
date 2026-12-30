@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_reg_normtest",
+  "source_file": "Predicting Salaries of Major League Baseball Players project_SAS_Code.sas",
+  "source_blob_sha": "7201ca4c3465f70bd7bf86205e8348d7cab3563f",
+  "source_commit": "83df52ac01cfee99c1cd18c3e75ddfd51ff7a4f3",
+  "notes": "PROC REG of Salary with DWPROB, residual OUTPUT, and the NORMTEST macro (D'Agostino K^2 plus UNIVARIATE normality tests) called on the residuals. Data inlined (first 100 rows)."
+}
